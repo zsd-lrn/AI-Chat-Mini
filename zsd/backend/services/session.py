@@ -1,11 +1,10 @@
 import uuid
 from datetime import datetime
-from db.database import get_db
+from db.database import db_session
 
 
 async def create_session(model: str, temperature: float = 0.7) -> dict:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         session_id = str(uuid.uuid4())
         now = datetime.utcnow().isoformat()
         await db.execute(
@@ -14,23 +13,17 @@ async def create_session(model: str, temperature: float = 0.7) -> dict:
         )
         await db.commit()
         return {"id": session_id, "title": "New Chat", "model": model, "temperature": temperature, "created_at": now, "updated_at": now}
-    finally:
-        await db.close()
 
 
 async def list_sessions() -> list[dict]:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         cursor = await db.execute("SELECT * FROM sessions ORDER BY updated_at DESC")
         rows = await cursor.fetchall()
         return [dict(row) for row in rows]
-    finally:
-        await db.close()
 
 
 async def get_session(session_id: str) -> dict | None:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         cursor = await db.execute("SELECT * FROM sessions WHERE id = ?", (session_id,))
         row = await cursor.fetchone()
         if not row:
@@ -41,13 +34,10 @@ async def get_session(session_id: str) -> dict | None:
         )
         session["messages"] = [dict(r) for r in await msg_cursor.fetchall()]
         return session
-    finally:
-        await db.close()
 
 
 async def update_session(session_id: str, title: str | None = None, model: str | None = None, temperature: float | None = None) -> dict | None:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         fields, values = [], []
         if title is not None:
             fields.append("title = ?")
@@ -65,24 +55,18 @@ async def update_session(session_id: str, title: str | None = None, model: str |
         values.append(session_id)
         await db.execute(f"UPDATE sessions SET {', '.join(fields)} WHERE id = ?", values)
         await db.commit()
-        return await get_session(session_id)
-    finally:
-        await db.close()
+    return await get_session(session_id)
 
 
 async def delete_session(session_id: str) -> bool:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         cursor = await db.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
         await db.commit()
         return cursor.rowcount > 0
-    finally:
-        await db.close()
 
 
 async def add_message(session_id: str, role: str, content: str, token_count: int = 0) -> dict:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         msg_id = str(uuid.uuid4())
         now = datetime.utcnow().isoformat()
         await db.execute(
@@ -92,24 +76,18 @@ async def add_message(session_id: str, role: str, content: str, token_count: int
         await db.execute("UPDATE sessions SET updated_at = ? WHERE id = ?", (now, session_id))
         await db.commit()
         return {"id": msg_id, "session_id": session_id, "role": role, "content": content, "token_count": token_count, "created_at": now}
-    finally:
-        await db.close()
 
 
 async def get_messages(session_id: str) -> list[dict]:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         cursor = await db.execute(
             "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC", (session_id,)
         )
         return [dict(r) for r in await cursor.fetchall()]
-    finally:
-        await db.close()
 
 
 async def delete_last_assistant_message(session_id: str) -> bool:
-    db = await get_db()
-    try:
+    async with db_session() as db:
         cursor = await db.execute(
             "SELECT id FROM messages WHERE session_id = ? AND role = 'assistant' ORDER BY created_at DESC LIMIT 1",
             (session_id,),
@@ -120,8 +98,6 @@ async def delete_last_assistant_message(session_id: str) -> bool:
         await db.execute("DELETE FROM messages WHERE id = ?", (row["id"],))
         await db.commit()
         return True
-    finally:
-        await db.close()
 
 
 async def export_session(session_id: str, fmt: str = "markdown") -> str | None:

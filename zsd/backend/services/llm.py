@@ -4,6 +4,14 @@ from openai import AsyncOpenAI
 from config import get_model_by_id
 
 _stop_events: dict[str, asyncio.Event] = {}
+_clients: dict[str, AsyncOpenAI] = {}
+
+
+def _get_client(model_config: dict) -> AsyncOpenAI:
+    key = f"{model_config['base_url']}:{model_config['api_key']}"
+    if key not in _clients:
+        _clients[key] = AsyncOpenAI(base_url=model_config["base_url"], api_key=model_config["api_key"])
+    return _clients[key]
 
 
 def get_stop_event(session_id: str) -> asyncio.Event:
@@ -28,7 +36,7 @@ async def stream_chat(
         yield {"type": "error", "content": f"Model '{model_id}' not found in config"}
         return
 
-    client = AsyncOpenAI(base_url=model_config["base_url"], api_key=model_config["api_key"])
+    client = _get_client(model_config)
     stop_event = get_stop_event(session_id) if session_id else None
 
     try:
@@ -66,7 +74,7 @@ async def generate_title(model_id: str, user_message: str, assistant_message: st
     model_config = get_model_by_id(model_id)
     if not model_config:
         return "New Chat"
-    client = AsyncOpenAI(base_url=model_config["base_url"], api_key=model_config["api_key"])
+    client = _get_client(model_config)
     try:
         response = await client.chat.completions.create(
             model=model_id,

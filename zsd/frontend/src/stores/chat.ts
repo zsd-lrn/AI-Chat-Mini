@@ -29,6 +29,41 @@ export const useChatStore = defineStore('chat', () => {
     document.documentElement.classList.toggle('dark', theme.value === 'dark')
   }
 
+  function stopStreaming() {
+    streamingContent.value = ''
+    isStreaming.value = false
+  }
+
+  function pushAssistantMessage(content: string, tokenCount = 0) {
+    messages.value.push({
+      id: crypto.randomUUID(),
+      session_id: currentSessionId.value!,
+      role: 'assistant',
+      content,
+      token_count: tokenCount,
+      created_at: new Date().toISOString(),
+    })
+  }
+
+  function handleStreamEvent(event: StreamEvent) {
+    if (event.type === 'chunk' && event.content) {
+      streamingContent.value += event.content
+    } else if (event.type === 'done') {
+      pushAssistantMessage(streamingContent.value, event.token_count || 0)
+      stopStreaming()
+    } else if (event.type === 'title_update' && event.title) {
+      const idx = sessions.value.findIndex(s => s.id === currentSessionId.value)
+      if (idx !== -1) sessions.value[idx].title = event.title
+    } else if (event.type === 'error') {
+      stopStreaming()
+    } else if (event.type === 'stopped') {
+      if (streamingContent.value) {
+        pushAssistantMessage(streamingContent.value)
+      }
+      stopStreaming()
+    }
+  }
+
   async function loadModels() {
     models.value = await api.listModels()
   }
@@ -40,7 +75,8 @@ export const useChatStore = defineStore('chat', () => {
   async function createSession(model?: string, temperature?: number) {
     const session = await api.createSession(model, temperature)
     sessions.value.unshift(session)
-    await selectSession(session.id)
+    currentSessionId.value = session.id
+    messages.value = []
     return session
   }
 
@@ -72,11 +108,15 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function sendMessage(content: string) {
-    if (!currentSessionId.value || isStreaming.value) return
+    if (isStreaming.value) return
+
+    if (!currentSessionId.value) {
+      await createSession()
+    }
 
     const userMsg: Message = {
       id: crypto.randomUUID(),
-      session_id: currentSessionId.value,
+      session_id: currentSessionId.value!,
       role: 'user',
       content,
       token_count: 0,
@@ -94,46 +134,9 @@ export const useChatStore = defineStore('chat', () => {
         message: content,
         model: session?.model,
         temperature: session?.temperature,
-      }, (event: StreamEvent) => {
-        if (event.type === 'chunk' && event.content) {
-          streamingContent.value += event.content
-        } else if (event.type === 'done') {
-          const assistantMsg: Message = {
-            id: crypto.randomUUID(),
-            session_id: currentSessionId.value!,
-            role: 'assistant',
-            content: streamingContent.value,
-            token_count: event.token_count || 0,
-            created_at: new Date().toISOString(),
-          }
-          messages.value.push(assistantMsg)
-          streamingContent.value = ''
-          isStreaming.value = false
-        } else if (event.type === 'title_update' && event.title) {
-          const idx = sessions.value.findIndex(s => s.id === currentSessionId.value)
-          if (idx !== -1) sessions.value[idx].title = event.title
-        } else if (event.type === 'error') {
-          streamingContent.value = ''
-          isStreaming.value = false
-        } else if (event.type === 'stopped') {
-          if (streamingContent.value) {
-            const assistantMsg: Message = {
-              id: crypto.randomUUID(),
-              session_id: currentSessionId.value!,
-              role: 'assistant',
-              content: streamingContent.value,
-              token_count: 0,
-              created_at: new Date().toISOString(),
-            }
-            messages.value.push(assistantMsg)
-          }
-          streamingContent.value = ''
-          isStreaming.value = false
-        }
-      })
+      }, handleStreamEvent)
     } catch {
-      isStreaming.value = false
-      streamingContent.value = ''
+      stopStreaming()
     }
   }
 
@@ -148,26 +151,9 @@ export const useChatStore = defineStore('chat', () => {
     try {
       await fetchSSE('/api/chat/regenerate', {
         session_id: currentSessionId.value,
-      }, (event: StreamEvent) => {
-        if (event.type === 'chunk' && event.content) {
-          streamingContent.value += event.content
-        } else if (event.type === 'done') {
-          const assistantMsg: Message = {
-            id: crypto.randomUUID(),
-            session_id: currentSessionId.value!,
-            role: 'assistant',
-            content: streamingContent.value,
-            token_count: event.token_count || 0,
-            created_at: new Date().toISOString(),
-          }
-          messages.value.push(assistantMsg)
-          streamingContent.value = ''
-          isStreaming.value = false
-        }
-      })
+      }, handleStreamEvent)
     } catch {
-      isStreaming.value = false
-      streamingContent.value = ''
+      stopStreaming()
     }
   }
 

@@ -6,7 +6,6 @@ import MessageBubble from './MessageBubble.vue'
 const store = useChatStore()
 const container = ref<HTMLElement>()
 const userScrolled = ref(false)
-const showScrollBtn = ref(false)
 
 const streamingMessage = computed(() => {
   if (!store.isStreaming || !store.streamingContent) return null
@@ -16,7 +15,7 @@ const streamingMessage = computed(() => {
     role: 'assistant' as const,
     content: store.streamingContent,
     token_count: 0,
-    created_at: new Date().toISOString(),
+    created_at: '',
   }
 })
 
@@ -24,16 +23,13 @@ function scrollToBottom() {
   if (container.value) {
     container.value.scrollTop = container.value.scrollHeight
     userScrolled.value = false
-    showScrollBtn.value = false
   }
 }
 
 function onScroll() {
   if (!container.value) return
   const { scrollTop, scrollHeight, clientHeight } = container.value
-  const atBottom = scrollHeight - scrollTop - clientHeight < 50
-  userScrolled.value = !atBottom
-  showScrollBtn.value = !atBottom
+  userScrolled.value = scrollHeight - scrollTop - clientHeight >= 50
 }
 
 watch(
@@ -44,13 +40,6 @@ watch(
 )
 
 const suggestions = ['What is a closure in JavaScript?', 'Explain async/await in Python', 'How does Docker work?', 'Write a Vue3 component example']
-
-async function handleSuggestion(text: string) {
-  if (!store.currentSessionId) {
-    await store.createSession()
-  }
-  store.sendMessage(text)
-}
 </script>
 
 <template>
@@ -93,7 +82,7 @@ async function handleSuggestion(text: string) {
         <button
           v-for="s in suggestions"
           :key="s"
-          @click="handleSuggestion(s)"
+          @click="store.sendMessage(s)"
           class="text-left text-xs px-3 py-2.5 rounded-lg border transition-all duration-200 hover:scale-[1.02] cursor-pointer"
           style="border-color: var(--color-border); color: var(--color-text-secondary); background-color: var(--color-bg-secondary);"
         >
@@ -104,7 +93,7 @@ async function handleSuggestion(text: string) {
 
     <Transition name="fade">
       <button
-        v-if="showScrollBtn"
+        v-if="userScrolled"
         @click="scrollToBottom"
         class="absolute bottom-20 right-4 w-10 h-10 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer"
         style="background-color: var(--color-bg-secondary); color: var(--color-text);"

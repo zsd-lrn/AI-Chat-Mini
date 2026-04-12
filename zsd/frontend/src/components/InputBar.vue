@@ -16,10 +16,6 @@ async function handleSend() {
   const text = input.value.trim()
   if (!text || store.isStreaming) return
 
-  if (!store.currentSessionId) {
-    await store.createSession()
-  }
-
   input.value = ''
   if (textarea.value) textarea.value.style.height = 'auto'
   store.sendMessage(text)
