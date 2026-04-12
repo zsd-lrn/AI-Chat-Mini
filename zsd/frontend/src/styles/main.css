@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #667eea;
+  --color-primary-end: #764ba2;
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f3f4f6;
+  --color-bg-sidebar: #f9fafb;
+  --color-text: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-border: #e5e7eb;
+  --color-bubble-user: #eff6ff;
+  --color-bubble-user-text: #1e40af;
+  --color-bubble-ai: #f3f4f6;
+  --color-bubble-ai-text: #374151;
+  --color-input-bg: #f9fafb;
+}
+
+.dark {
+  --color-bg: #0f0d1a;
+  --color-bg-secondary: #1e1b2e;
+  --color-bg-sidebar: #1a1728;
+  --color-text: #e2e8f0;
+  --color-text-secondary: #8b8fa3;
+  --color-border: #2a2740;
+  --color-bubble-user: transparent;
+  --color-bubble-user-text: #ffffff;
+  --color-bubble-ai: #1e1b2e;
+  --color-bubble-ai-text: #d1d5db;
+  --color-input-bg: #1e1b2e;
+}
+
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.gradient-brand {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-end));
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.typing-cursor::after {
+  content: '▊';
+  animation: blink 1s infinite;
+  color: var(--color-primary);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message-enter {
+  animation: fadeSlideUp 0.3s ease-out;
+}
