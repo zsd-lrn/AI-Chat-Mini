@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+backend/data/
+
+# Node
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Env
+.env
+*.log
+
+# Superpowers
+.superpowers/
