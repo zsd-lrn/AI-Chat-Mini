@@ -3,11 +3,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from db.database import init_db, close_db
 from routers import sessions, chat, models
+from config import load_config
+from services.model import seed_from_config
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    config = load_config()
+    await seed_from_config(config.get("models", []))
     yield
     await close_db()
 

@@ -1,7 +1,7 @@
 import asyncio
 from typing import AsyncGenerator
 from openai import AsyncOpenAI
-from config import get_model_by_id
+from services.model import get_model_by_model_id
 
 _stop_events: dict[str, asyncio.Event] = {}
 _clients: dict[str, AsyncOpenAI] = {}
@@ -31,7 +31,7 @@ async def stream_chat(
     max_tokens: int = 2048,
     session_id: str | None = None,
 ) -> AsyncGenerator[dict, None]:
-    model_config = get_model_by_id(model_id)
+    model_config = await get_model_by_model_id(model_id)
     if not model_config:
         yield {"type": "error", "content": f"Model '{model_id}' not found in config"}
         return
@@ -71,7 +71,7 @@ async def stream_chat(
 
 
 async def generate_title(model_id: str, user_message: str, assistant_message: str) -> str:
-    model_config = get_model_by_id(model_id)
+    model_config = await get_model_by_model_id(model_id)
     if not model_config:
         return "New Chat"
     client = _get_client(model_config)
