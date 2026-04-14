@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Session, Message, ModelInfo, StreamEvent } from '../types'
+import type { Session, Message, ModelInfo, StreamEvent, ModelCreateInput, ModelTestInput, ModelTestResult } from '../types'
 import { api } from '../utils/api'
 import { fetchSSE } from '../utils/stream'
 
@@ -145,7 +145,7 @@ export const useChatStore = defineStore('chat', () => {
     isStreaming.value = true
     streamingContent.value = ''
 
-    const lastIdx = messages.value.findLastIndex(m => m.role === 'assistant')
+    const lastIdx = messages.value.findLastIndex((m: { role: string }) => m.role === 'assistant')
     if (lastIdx !== -1) messages.value.splice(lastIdx, 1)
 
     try {
@@ -175,10 +175,33 @@ export const useChatStore = defineStore('chat', () => {
     URL.revokeObjectURL(url)
   }
 
+  async function createModel(data: ModelCreateInput) {
+    const model = await api.createModel(data)
+    models.value.push(model)
+    return model
+  }
+
+  async function updateModel(id: string, data: Partial<ModelCreateInput>) {
+    const updated = await api.updateModel(id, data)
+    const idx = models.value.findIndex(m => m.id === id)
+    if (idx !== -1) models.value[idx] = updated
+    return updated
+  }
+
+  async function deleteModel(id: string) {
+    await api.deleteModel(id)
+    models.value = models.value.filter(m => m.id !== id)
+  }
+
+  async function testModel(data: ModelTestInput): Promise<ModelTestResult> {
+    return await api.testModel(data)
+  }
+
   return {
     sessions, currentSessionId, messages, models, isStreaming, streamingContent, theme,
     currentSession,
     toggleTheme, initTheme, loadModels, loadSessions, createSession, selectSession,
     deleteSession, updateSession, sendMessage, regenerate, stopGeneration, exportSession,
+    createModel, updateModel, deleteModel, testModel,
   }
 })
