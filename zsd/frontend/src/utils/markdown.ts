@@ -1,3 +1,4 @@
+// @ts-ignore
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/github-dark.css'
