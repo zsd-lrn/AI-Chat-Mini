@@ -82,7 +82,7 @@ async def delete_model(row_id: str) -> bool:
 
 async def test_connection(model_id: str, base_url: str, api_key: str) -> dict:
     try:
-        client = AsyncOpenAI(base_url=base_url, api_key=api_key)
+        client = AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=30.0)
         await client.chat.completions.create(
             model=model_id,
             messages=[{"role": "user", "content": "hi"}],
