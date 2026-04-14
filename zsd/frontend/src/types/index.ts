@@ -20,6 +20,28 @@ export interface Message {
 export interface ModelInfo {
   id: string
   name: string
+  model_id: string
+  base_url: string
+  api_key_masked: string
+  created_at: string
+}
+
+export interface ModelCreateInput {
+  name: string
+  model_id: string
+  base_url: string
+  api_key: string
+}
+
+export interface ModelTestInput {
+  model_id: string
+  base_url: string
+  api_key: string
+}
+
+export interface ModelTestResult {
+  success: boolean
+  error?: string
 }
 
 export interface StreamEvent {

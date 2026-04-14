@@ -1,4 +1,4 @@
-import type { Session, ModelInfo } from '../types'
+import type { Session, ModelInfo, ModelCreateInput, ModelTestInput, ModelTestResult } from '../types'
 
 const BASE = '/api'
 
@@ -23,6 +23,14 @@ export const api = {
   exportSession: (id: string, format: 'markdown' | 'json' = 'markdown') =>
     fetch(`${BASE}/sessions/${id}/export?format=${format}`).then(r => r.text()),
   listModels: () => request<ModelInfo[]>('/models'),
+  createModel: (data: ModelCreateInput) =>
+    request<ModelInfo>('/models', { method: 'POST', body: JSON.stringify(data) }),
+  updateModel: (id: string, data: Partial<ModelCreateInput>) =>
+    request<ModelInfo>(`/models/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteModel: (id: string) =>
+    request<{ ok: boolean }>(`/models/${id}`, { method: 'DELETE' }),
+  testModel: (data: ModelTestInput) =>
+    request<ModelTestResult>('/models/test', { method: 'POST', body: JSON.stringify(data) }),
   stopGeneration: (sessionId: string) =>
     request<{ ok: boolean }>('/chat/stop', { method: 'POST', body: JSON.stringify({ session_id: sessionId }) }),
 }
