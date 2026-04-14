@@ -55,6 +55,7 @@ export const useChatStore = defineStore('chat', () => {
       const idx = sessions.value.findIndex(s => s.id === currentSessionId.value)
       if (idx !== -1) sessions.value[idx].title = event.title
     } else if (event.type === 'error') {
+      pushAssistantMessage(`⚠️ ${event.content || 'Request failed'}`)
       stopStreaming()
     } else if (event.type === 'stopped') {
       if (streamingContent.value) {
