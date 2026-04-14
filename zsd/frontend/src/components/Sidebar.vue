@@ -4,7 +4,7 @@ import { useChatStore } from '../stores/chat'
 
 const store = useChatStore()
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ (e: 'close'): void; (e: 'modelManage'): void }>()
 
 const groupedSessions = computed(() => {
   const today = new Date()
@@ -82,6 +82,18 @@ async function handleDelete(e: Event, id: string) {
           </button>
         </div>
       </template>
+    </div>
+
+    <div class="px-3 py-3 border-t" style="border-color: var(--color-border);">
+      <button
+        @click="emit('modelManage'); emit('close')"
+        class="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 cursor-pointer"
+        style="color: var(--color-text-secondary);"
+        onmouseover="this.style.backgroundColor='var(--color-bg-secondary)'"
+        onmouseout="this.style.backgroundColor='transparent'"
+      >
+        ⚙ Model Management
+      </button>
     </div>
   </div>
 </template>

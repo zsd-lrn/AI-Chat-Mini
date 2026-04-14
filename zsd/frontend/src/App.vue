@@ -6,10 +6,12 @@ import ChatWindow from './components/ChatWindow.vue'
 import InputBar from './components/InputBar.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
+import ModelManager from './components/ModelManager.vue'
 
 const store = useChatStore()
 const sidebarOpen = ref(false)
 const settingsOpen = ref(false)
+const currentView = ref<'chat' | 'models'>('chat')
 
 onMounted(async () => {
   store.initTheme()
@@ -23,13 +25,13 @@ onMounted(async () => {
 <template>
   <div class="h-screen flex overflow-hidden" style="background-color: var(--color-bg);">
     <div class="hidden md:flex w-[220px] flex-shrink-0 border-r" style="border-color: var(--color-border);">
-      <Sidebar class="w-full" />
+      <Sidebar class="w-full" @model-manage="currentView = 'models'" />
     </div>
 
     <Transition name="slide-left">
       <div v-if="sidebarOpen" class="fixed inset-0 z-40 md:hidden flex">
         <div class="w-[260px] shadow-2xl">
-          <Sidebar @close="sidebarOpen = false" />
+          <Sidebar @close="sidebarOpen = false" @model-manage="currentView = 'models'" />
         </div>
         <div class="flex-1 bg-black/30" @click="sidebarOpen = false" />
       </div>
@@ -53,8 +55,11 @@ onMounted(async () => {
         <ThemeToggle />
       </div>
 
-      <ChatWindow />
-      <InputBar />
+      <template v-if="currentView === 'chat'">
+        <ChatWindow />
+        <InputBar />
+      </template>
+      <ModelManager v-else @back="currentView = 'chat'" />
     </div>
 
     <SettingsPanel :visible="settingsOpen" @close="settingsOpen = false" />
