@@ -49,7 +49,7 @@ function handleExport(format: 'markdown' | 'json') {
           class="w-full rounded-lg px-3 py-2.5 text-sm mb-5 border outline-none"
           style="background-color: var(--color-input-bg); border-color: var(--color-border); color: var(--color-text);"
         >
-          <option v-for="m in store.models" :key="m.id" :value="m.id">{{ m.name }}</option>
+          <option v-for="m in store.models" :key="m.id" :value="m.model_id">{{ m.name }}</option>
         </select>
 
         <label class="text-xs font-medium mb-2" style="color: var(--color-text-secondary);">
