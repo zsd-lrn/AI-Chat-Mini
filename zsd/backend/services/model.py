@@ -93,6 +93,13 @@ async def test_connection(model_id: str, base_url: str, api_key: str) -> dict:
         return {"success": False, "error": str(e)}
 
 
+async def test_connection_by_id(row_id: str) -> dict:
+    model = await get_model(row_id)
+    if not model:
+        return {"success": False, "error": "Model not found"}
+    return await test_connection(model["model_id"], model["base_url"], model["api_key"])
+
+
 async def seed_from_config(models_config: list[dict]):
     """Migrate models from config.yaml to DB if models table is empty."""
     async with db_session() as db:

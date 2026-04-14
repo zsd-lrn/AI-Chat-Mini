@@ -31,6 +31,8 @@ export const api = {
     request<{ ok: boolean }>(`/models/${id}`, { method: 'DELETE' }),
   testModel: (data: ModelTestInput) =>
     request<ModelTestResult>('/models/test', { method: 'POST', body: JSON.stringify(data) }),
+  testModelById: (id: string) =>
+    request<ModelTestResult>(`/models/${id}/test`, { method: 'POST' }),
   stopGeneration: (sessionId: string) =>
     request<{ ok: boolean }>('/chat/stop', { method: 'POST', body: JSON.stringify({ session_id: sessionId }) }),
 }

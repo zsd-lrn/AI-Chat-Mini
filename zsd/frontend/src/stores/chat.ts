@@ -197,11 +197,15 @@ export const useChatStore = defineStore('chat', () => {
     return await api.testModel(data)
   }
 
+  async function testModelById(id: string): Promise<ModelTestResult> {
+    return await api.testModelById(id)
+  }
+
   return {
     sessions, currentSessionId, messages, models, isStreaming, streamingContent, theme,
     currentSession,
     toggleTheme, initTheme, loadModels, loadSessions, createSession, selectSession,
     deleteSession, updateSession, sendMessage, regenerate, stopGeneration, exportSession,
-    createModel, updateModel, deleteModel, testModel,
+    createModel, updateModel, deleteModel, testModel, testModelById,
   }
 })

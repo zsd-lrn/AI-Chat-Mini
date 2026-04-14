@@ -39,12 +39,8 @@ async function handleDelete(id: string) {
 
 async function handleTest(model: ModelInfo) {
   testingId.value = model.id
-  testResults.value[model.id] = { success: false }
-  const result = await store.testModel({
-    model_id: model.model_id,
-    base_url: model.base_url,
-    api_key: '',
-  })
+  delete testResults.value[model.id]
+  const result = await store.testModelById(model.id)
   testResults.value[model.id] = result
   testingId.value = null
 }

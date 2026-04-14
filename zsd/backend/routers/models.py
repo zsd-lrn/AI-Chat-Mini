@@ -54,3 +54,8 @@ async def delete_model(row_id: str):
 @router.post("/test")
 async def test_model(req: ModelTest):
     return await model_service.test_connection(req.model_id, req.base_url, req.api_key)
+
+
+@router.post("/{row_id}/test")
+async def test_model_by_id(row_id: str):
+    return await model_service.test_connection_by_id(row_id)
